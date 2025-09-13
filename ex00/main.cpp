@@ -50,6 +50,22 @@ void testConvert() {
         assert(scalar.getDoubleAsString() == "0.0");
     }
     {
+        CompositeScalar scalar = ScalarConverter::convert("31");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == "Non displayable");
+        assert(scalar.getIntAsString() == "31");
+        assert(scalar.getFloatAsString() == "31.0f");
+        assert(scalar.getDoubleAsString() == "31.0");
+    }
+    {
+        CompositeScalar scalar = ScalarConverter::convert("32");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == " ");
+        assert(scalar.getIntAsString() == "32");
+        assert(scalar.getFloatAsString() == "32.0f");
+        assert(scalar.getDoubleAsString() == "32.0");
+    }
+    {
         CompositeScalar scalar = ScalarConverter::convert("42");
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getCharAsString() == "*");
@@ -64,6 +80,14 @@ void testConvert() {
         assert(scalar.getIntAsString() == "126");
         assert(scalar.getFloatAsString() == "126.0f");
         assert(scalar.getDoubleAsString() == "126.0");
+    }
+    {
+        CompositeScalar scalar = ScalarConverter::convert("127");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == "Non displayable");
+        assert(scalar.getIntAsString() == "127");
+        assert(scalar.getFloatAsString() == "127.0f");
+        assert(scalar.getDoubleAsString() == "127.0");
     }
     {
         CompositeScalar scalar = ScalarConverter::convert("-1");
@@ -155,12 +179,44 @@ void testConvert() {
         assert(scalar.getDoubleAsString() == sf.str());
     }
     {
+        CompositeScalar scalar = ScalarConverter::convert("31.0f");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == "Non displayable");
+        assert(scalar.getIntAsString() == "31");
+        assert(scalar.getFloatAsString() == "31.0f");
+        assert(scalar.getDoubleAsString() == "31.0");
+    }
+    {
+        CompositeScalar scalar = ScalarConverter::convert("32.0f");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == " ");
+        assert(scalar.getIntAsString() == "32");
+        assert(scalar.getFloatAsString() == "32.0f");
+        assert(scalar.getDoubleAsString() == "32.0");
+    }
+    {
         CompositeScalar scalar = ScalarConverter::convert("42.0f");
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getCharAsString() == "*");
         assert(scalar.getIntAsString() == "42");
         assert(scalar.getFloatAsString() == "42.0f");
         assert(scalar.getDoubleAsString() == "42.0");
+    }
+    {
+        CompositeScalar scalar = ScalarConverter::convert("126.0f");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == "~");
+        assert(scalar.getIntAsString() == "126");
+        assert(scalar.getFloatAsString() == "126.0f");
+        assert(scalar.getDoubleAsString() == "126.0");
+    }
+    {
+        CompositeScalar scalar = ScalarConverter::convert("127.0f");
+        assert(scalar.getType() == TYPE_MULTIPLE);
+        assert(scalar.getCharAsString() == "Non displayable");
+        assert(scalar.getIntAsString() == "127");
+        assert(scalar.getFloatAsString() == "127.0f");
+        assert(scalar.getDoubleAsString() == "127.0");
     }
     {
         CompositeScalar scalar = ScalarConverter::convert("-1.0f");
@@ -453,8 +509,7 @@ void testConvert() {
 }
 
 int main(int argc, char *argv[]) {
-    // testConvert();
-    std::cout << static_cast<double>(30.00004) << std::endl;
+    testConvert();
     if (argc != 2) {
         std::cerr << "Usage: " << argv[0] << " <value>" << std::endl;
         return 1;
