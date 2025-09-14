@@ -47,6 +47,9 @@ class CompositeScalar {
     bool _isIntExist;
     bool _isFloatExist;
     bool _isDoubleExist;
+
+    // Helper functions
+    std::string formatDecimalString(const std::string &s, bool isSpecial) const;
 };
 
 #endif /* COMPOSITESCALAR_HPP */

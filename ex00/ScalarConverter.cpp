@@ -6,138 +6,18 @@
 #include <cstdlib>
 #include <limits>
 
-bool ScalarConverter::isCharLiteral(const std::string &literal) {
-    return (literal.length() == 1 && !std::isdigit(literal[0]));
-}
+// public
+// ------------------------------------------------------------------------------
 
-bool ScalarConverter::isIntLiteral(const std::string &literal, int *out) {
-    if (literal.empty() || literal.find('.') != std::string::npos ||
-        literal.find('f') != std::string::npos)
-        return false;
-
-    char *endptr = NULL;
-    errno = 0;
-    long val = strtol(literal.c_str(), &endptr, 10);
-
-    // 変換エラーのチェック
-    if (errno == ERANGE || val < INT_MIN || val > INT_MAX) {
-        if (*endptr != '\0')
-            return false;
-        throw ConversionException("Error: integer overflow");
-    }
-
-    // 全ての文字が変換されたかチェック
-    // 数字以外の文字が含まれていないかチェック
-    if (*endptr != '\0')
-        return false;
-
-    *out = static_cast<int>(val);
-    return true;
-}
-
-static const std::string SPECIAL_STR_FLOAT[] = {
-    "nanf",
-    "+inff",
-    "-inff",
-    "inff",
-};
-
-bool ScalarConverter::isFloatLiteral(const std::string &literal, float *out) {
-    if (literal.empty() || literal.find('f') == std::string::npos)
-        return false;
-
-    for (size_t i = 0;
-        i < sizeof(SPECIAL_STR_FLOAT) / sizeof(SPECIAL_STR_FLOAT[0]); i++) {
-        if (literal == SPECIAL_STR_FLOAT[i]) {
-            *out = strtof(literal.c_str(), NULL);
-            return true;
-        }
-    }
-
-    char *endptr = NULL;
-    errno = 0;
-    float val = strtof(literal.c_str(), &endptr);
-
-    // 変換エラーのチェック
-    if (errno == ERANGE) {
-        if (*endptr == '\0')
-            return false;
-        throw ConversionException("Error: float overflow");
-    }
-    // 全ての文字が変換されたかチェック
-    // 数字以外の文字が含まれていないかチェック
-    if (*endptr != '\0' && !(*endptr == 'f' && *(endptr + 1) == '\0'))
-        return false;
-
-    *out = val;
-    return true;
-}
-
-static const std::string SPECIAL_STR_DOUBLE[] = {
-    "nan",
-    "+inf",
-    "-inf",
-    "inf",
-};
-
-bool ScalarConverter::isDoubleLiteral(const std::string &literal, double *out) {
-    if (literal.empty())
-        return false;
-
-    for (size_t i = 0;
-        i < sizeof(SPECIAL_STR_DOUBLE) / sizeof(SPECIAL_STR_DOUBLE[0]); i++) {
-        if (literal == SPECIAL_STR_DOUBLE[i]) {
-            *out = strtod(literal.c_str(), NULL);
-            return true;
-        }
-    }
-
-    char *endptr = NULL;
-    errno = 0;
-    double val = strtod(literal.c_str(), &endptr);
-
-    // 変換エラーのチェック
-    if (errno == ERANGE) {
-        if (*endptr != '\0')
-            return false;
-        throw ConversionException("Error: double overflow");
-    }
-
-    // 全ての文字が変換されたかチェック
-    // 数字以外の文字が含まれていないかチェック
-    if (*endptr != '\0')
-        return false;
-
-    *out = val;
-    return true;
-}
-
-CompositeScalar ScalarConverter::stringToSingleScalar(
-    const std::string &literal) {
-    if (literal.empty())
-        return CompositeScalar();
-    size_t decimalPlaces = CompositeScalar::countDecimalPlaces(literal);
-    if (isCharLiteral(literal))
-        return CompositeScalar(decimalPlaces, &literal[0], NULL, NULL, NULL);
-    int intValue;
-    if (isIntLiteral(literal, &intValue))
-        return CompositeScalar(decimalPlaces, NULL, &intValue, NULL, NULL);
-    float floatValue;
-    if (isFloatLiteral(literal, &floatValue))
-        return CompositeScalar(decimalPlaces, NULL, NULL, &floatValue, NULL);
-    double doubleValue;
-    if (isDoubleLiteral(literal, &doubleValue))
-        return CompositeScalar(decimalPlaces, NULL, NULL, NULL, &doubleValue);
-    return CompositeScalar();
-}
-
+// static function
 CompositeScalar ScalarConverter::convert(const std::string &literal) {
     if (literal.empty())
-        throw ConversionException("Error: empty literal");
+        throw ConversionException("Error: empty input");
     CompositeScalar singleScalar = stringToSingleScalar(literal);
     if (singleScalar.getType() == TYPE_NULL)
-        throw ConversionException("Error: invalid literal");
+        throw ConversionException("Error: invalid input");
     size_t decimalPlaces = singleScalar.getDecimalPlaces();
+
     switch (singleScalar.getType()) {
         case TYPE_CHAR: {
             char c = *(singleScalar.getChar());
@@ -227,4 +107,132 @@ ScalarConverter::ConversionException::ConversionException(
 ScalarConverter::ConversionException::~ConversionException() throw() {}
 const char *ScalarConverter::ConversionException::what() const throw() {
     return _message.c_str();
+}
+
+// private static member function
+// ------------------------------------------------------------------------------
+
+CompositeScalar ScalarConverter::stringToSingleScalar(
+    const std::string &literal) {
+    if (literal.empty())
+        return CompositeScalar();
+    size_t decimalPlaces = CompositeScalar::countDecimalPlaces(literal);
+    if (isCharLiteral(literal))
+        return CompositeScalar(decimalPlaces, &literal[0], NULL, NULL, NULL);
+    int intValue;
+    if (isIntLiteral(literal, &intValue))
+        return CompositeScalar(decimalPlaces, NULL, &intValue, NULL, NULL);
+    float floatValue;
+    if (isFloatLiteral(literal, &floatValue))
+        return CompositeScalar(decimalPlaces, NULL, NULL, &floatValue, NULL);
+    double doubleValue;
+    if (isDoubleLiteral(literal, &doubleValue))
+        return CompositeScalar(decimalPlaces, NULL, NULL, NULL, &doubleValue);
+    return CompositeScalar();
+}
+
+bool ScalarConverter::isCharLiteral(const std::string &literal) {
+    return (literal.length() == 1 && !std::isdigit(literal[0]));
+}
+
+bool ScalarConverter::isIntLiteral(const std::string &literal, int *out) {
+    if (literal.empty() || literal.find('.') != std::string::npos ||
+        literal.find('f') != std::string::npos)
+        return false;
+
+    char *endptr = NULL;
+    errno = 0;
+    long val = strtol(literal.c_str(), &endptr, 10);
+
+    // 変換エラーのチェック
+    if (errno == ERANGE || val < INT_MIN || val > INT_MAX) {
+        if (*endptr != '\0')
+            return false;
+        throw ConversionException("int: impossible");
+    }
+
+    // 全ての文字が変換されたかチェック
+    // 数字以外の文字が含まれていないかチェック
+    if (*endptr != '\0')
+        return false;
+
+    *out = static_cast<int>(val);
+    return true;
+}
+
+static const std::string SPECIAL_STR_FLOAT[] = {
+    "nanf",
+    "+inff",
+    "-inff",
+    "inff",
+};
+
+bool ScalarConverter::isFloatLiteral(const std::string &literal, float *out) {
+    if (literal.empty() || literal.find('f') == std::string::npos)
+        return false;
+
+    for (size_t i = 0;
+        i < sizeof(SPECIAL_STR_FLOAT) / sizeof(SPECIAL_STR_FLOAT[0]); i++) {
+        if (literal == SPECIAL_STR_FLOAT[i]) {
+            *out = strtof(literal.c_str(), NULL);
+            return true;
+        }
+    }
+
+    char *endptr = NULL;
+    errno = 0;
+    float val = strtof(literal.c_str(), &endptr);
+
+    // 変換エラーのチェック
+    if (errno == ERANGE) {
+        if (*endptr == '\0')
+            return false;
+        throw ConversionException("float: impossible");
+    }
+    // 全ての文字が変換されたかチェック
+    // 数字以外の文字が含まれていないかチェック
+    if (*endptr != '\0' && !(*endptr == 'f' && *(endptr + 1) == '\0'))
+        return false;
+
+    *out = val;
+    return true;
+}
+
+static const std::string SPECIAL_STR_DOUBLE[] = {
+    "nan",
+    "+inf",
+    "-inf",
+    "inf",
+};
+
+bool ScalarConverter::isDoubleLiteral(const std::string &literal, double *out) {
+    if (literal.empty())
+        return false;
+
+    for (size_t i = 0;
+        i < sizeof(SPECIAL_STR_DOUBLE) / sizeof(SPECIAL_STR_DOUBLE[0]); i++) {
+        if (literal == SPECIAL_STR_DOUBLE[i]) {
+            *out = strtod(literal.c_str(), NULL);
+            return true;
+        }
+    }
+
+    char *endptr = NULL;
+    errno = 0;
+    double val = strtod(literal.c_str(), &endptr);
+
+    // 変換エラーのチェック
+    if (errno == ERANGE) {
+        if (*endptr != '\0')
+            return false;
+        throw ConversionException("double: impossible");
+    }
+
+    // 全ての文字が変換されたかチェック
+    // 数字以外の文字が含まれていないかチェック
+    if (*endptr != '\0')
+        return false;
+
+    *out = val;
+    return true;
 }

@@ -71,6 +71,9 @@ CompositeScalar &CompositeScalar::operator=(CompositeScalar const &other) {
     return *this;
 }
 
+// public member functions
+// ------------------------------------------------------------------------------
+
 const char *CompositeScalar::getChar() const {
     return _isCharExist ? &_char : NULL;
 }
@@ -174,41 +177,7 @@ std::string const CompositeScalar::getFloatAsString() const {
         ss.str("");
         ss << std::fixed << std::setprecision(precision) << _float;
     }
-    std::string s = ss.str();
-    if (!isScientific(s) && hasPoint(s)) {
-        while (s.length() > 2 && s[s.length() - 1] == '0' &&
-               s[s.length() - 2] != '.') {
-            s = s.substr(0, s.length() - 1);
-        }
-        if (_decimalPlaces > 0) {
-            size_t pointPos = s.find('.');
-            if (pointPos != std::string::npos &&
-                s.length() > pointPos + 1 + _decimalPlaces) {
-                s = s.substr(0, pointPos + 1 + _decimalPlaces);
-            }
-        }
-        if (_decimalPlaces == 0) {
-            size_t pointPos = s.find('.');
-            if (pointPos != std::string::npos) {
-                s = s.substr(0, pointPos);
-                s += ".0";
-            }
-        }
-    }
-    if (!isScientific(s) && !hasPoint(s) && !isSpecialFloat(_float))
-        s += ".0";
-    if (isScientific(s)) {
-        size_t pointPos = s.find('.');
-        size_t ePos = s.find('e');
-        if (ePos == std::string::npos)
-            ePos = s.find('E');
-        if (pointPos != std::string::npos && ePos != std::string::npos &&
-            ePos > pointPos) {
-            if (ePos > pointPos + 1 + _decimalPlaces) {
-                s = s.substr(0, pointPos + 1 + _decimalPlaces) + s.substr(ePos);
-            }
-        }
-    }
+    std::string s = formatDecimalString(ss.str(), isSpecialFloat(_float));
     s += "f";
     return s;
 }
@@ -241,7 +210,33 @@ std::string const CompositeScalar::getDoubleAsString() const {
         ss.str("");
         ss << std::fixed << std::setprecision(precision) << _double;
     }
-    std::string s = ss.str();
+    std::string s = formatDecimalString(ss.str(), isSpecialDouble(_double));
+    return s;
+}
+
+// public static function
+// ------------------------------------------------------------------------------
+size_t CompositeScalar::countDecimalPlaces(const std::string &s) {
+    size_t pointPos = s.find('.');
+    if (pointPos == std::string::npos)
+        return 0;
+    size_t ePos = s.find('e');
+    if (ePos == std::string::npos)
+        ePos = s.find('E');
+    if (ePos != std::string::npos && ePos > pointPos)
+        return ePos - pointPos - 1;
+    size_t fPos = s.find('f');
+    if (fPos == std::string::npos)
+        return s.length() - pointPos - 1;
+    return fPos - pointPos - 1;
+}
+
+// private member function
+// ------------------------------------------------------------------------------
+
+std::string CompositeScalar::formatDecimalString(
+    const std::string &original, bool isSpecial) const {
+    std::string s = original;
     if (!isScientific(s) && hasPoint(s)) {
         while (s.length() > 2 && s[s.length() - 1] == '0' &&
                s[s.length() - 2] != '.') {
@@ -262,7 +257,7 @@ std::string const CompositeScalar::getDoubleAsString() const {
             }
         }
     }
-    if (!isScientific(s) && !hasPoint(s) && !isSpecialDouble(_double))
+    if (!isScientific(s) && !hasPoint(s) && !isSpecial)
         s += ".0";
     if (isScientific(s)) {
         size_t pointPos = s.find('.');
@@ -277,19 +272,4 @@ std::string const CompositeScalar::getDoubleAsString() const {
         }
     }
     return s;
-}
-
-size_t CompositeScalar::countDecimalPlaces(const std::string &s) {
-    size_t pointPos = s.find('.');
-    if (pointPos == std::string::npos)
-        return 0;
-    size_t ePos = s.find('e');
-    if (ePos == std::string::npos)
-        ePos = s.find('E');
-    if (ePos != std::string::npos && ePos > pointPos)
-        return ePos - pointPos - 1;
-    size_t fPos = s.find('f');
-    if (fPos == std::string::npos)
-        return s.length() - pointPos - 1;
-    return fPos - pointPos - 1;
 }
