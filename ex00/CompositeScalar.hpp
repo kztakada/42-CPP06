@@ -15,9 +15,8 @@ enum LiteralType {
 class CompositeScalar {
    public:
     CompositeScalar();
-    CompositeScalar(
-        const char *c, const int *i, const float *f, const double *d);
-    CompositeScalar(const void *ptr);  // for nullptr
+    CompositeScalar(const size_t decimalPlaces, const char *c, const int *i,
+        const float *f, const double *d);
     ~CompositeScalar();
     CompositeScalar(CompositeScalar const &other);
     CompositeScalar &operator=(CompositeScalar const &other);
@@ -26,6 +25,7 @@ class CompositeScalar {
     const int *getInt() const;
     const float *getFloat() const;
     const double *getDouble() const;
+    size_t getDecimalPlaces() const;
 
     std::string const getCharAsString() const;
     std::string const getIntAsString() const;
@@ -39,6 +39,7 @@ class CompositeScalar {
     int _int;
     float _float;
     double _double;
+    size_t _decimalPlaces;  // 小数点以下の有効桁数
 
     bool _isCharExist;
     bool _isIntExist;

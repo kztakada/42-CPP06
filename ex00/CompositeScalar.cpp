@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
+#include <iostream>
 #include <sstream>
 
 CompositeScalar::CompositeScalar()
@@ -15,12 +16,14 @@ CompositeScalar::CompositeScalar()
       _isIntExist(false),
       _isFloatExist(false),
       _isDoubleExist(false) {}
-CompositeScalar::CompositeScalar(
-    const char *c, const int *i, const float *f, const double *d)
+
+CompositeScalar::CompositeScalar(const size_t decimalPlaces, const char *c,
+    const int *i, const float *f, const double *d)
     : _char(0),
       _int(0),
       _float(0.0f),
       _double(0.0),
+      _decimalPlaces(decimalPlaces),
       _isCharExist(false),
       _isIntExist(false),
       _isFloatExist(false),
@@ -115,37 +118,151 @@ std::string const CompositeScalar::getIntAsString() const {
     return ss.str();
 }
 
+size_t CompositeScalar::getDecimalPlaces() const { return _decimalPlaces; }
+
+static bool hasPoint(const std::string &s) {
+    return s.find('.') != std::string::npos;
+}
+
+static bool isScientific(const std::string &s) {
+    return s.find('e') != std::string::npos || s.find('E') != std::string::npos;
+}
+
+static bool isOnlyUnderPoint(const float f) {
+    if (f > 0.0f)
+        return f < 0.000001f;
+    return f > -0.000001f;
+}
+
+static bool isSpecialFloat(const float f) {
+    return std::isnan(f) || std::isinf(f);
+}
+
+// float is ensured to have 6 digits precision, 9 digits is unreliable
 std::string const CompositeScalar::getFloatAsString() const {
     if (!_isFloatExist)
         return "impossible";
     std::stringstream ss;
-    if (_float <= static_cast<float>(INT_MAX) &&
-        _float >= static_cast<float>(INT_MIN) &&
-        _float - static_cast<int>(_float) == 0) {
-        ss << std::fixed << std::setprecision(1) << _float;
-    } else {
+    ss << _float;
+    if (!isScientific(ss.str())) {
+        ss.str("");
+        ss.precision(6);
         ss << _float;
-        if (std::abs(_float - static_cast<int>(_float)) < 0.001 &&
-            ss.str().find('e') == std::string::npos)
-            ss << ".0";
     }
-    ss << "f";
-    return ss.str();
+    if (_float <= static_cast<float>(INT_MAX) &&
+        _float >= static_cast<float>(INT_MIN) && isScientific(ss.str()) &&
+        !isOnlyUnderPoint(_float)) {
+        ss.str("");
+        if (_float == static_cast<int>(_float)) {
+            ss << std::fixed << std::setprecision(1) << _float;
+        } else {
+            ss << std::fixed << _float;
+        }
+    }
+    std::string s = ss.str();
+    if (!isScientific(s) && hasPoint(s)) {
+        while (s.length() > 2 && s[s.length() - 1] == '0' &&
+               s[s.length() - 2] != '.') {
+            s = s.substr(0, s.length() - 1);
+        }
+        if (_decimalPlaces > 0) {
+            size_t pointPos = s.find('.');
+            if (pointPos != std::string::npos &&
+                s.length() > pointPos + 1 + _decimalPlaces) {
+                s = s.substr(0, pointPos + 1 + _decimalPlaces);
+            }
+        }
+        if (_decimalPlaces == 0) {
+            size_t pointPos = s.find('.');
+            if (pointPos != std::string::npos) {
+                s = s.substr(0, pointPos);
+                s += ".0";
+            }
+        }
+    }
+    if (!isScientific(s) && !hasPoint(s) && !isSpecialFloat(_float))
+        s += ".0";
+    if (isScientific(s)) {
+        size_t pointPos = s.find('.');
+        size_t ePos = s.find('e');
+        if (ePos == std::string::npos)
+            ePos = s.find('E');
+        if (pointPos != std::string::npos && ePos != std::string::npos &&
+            ePos > pointPos) {
+            if (ePos > pointPos + 1 + _decimalPlaces) {
+                s = s.substr(0, pointPos + 1 + _decimalPlaces) + s.substr(ePos);
+            }
+        }
+    }
+    s += "f";
+    return s;
 }
 
+static bool isOnlyUnderPoint(const double d) {
+    if (d > 0.0f)
+        return d < 0.000001f;
+    return d > -0.000001f;
+}
+
+static bool isSpecialDouble(const double d) {
+    return std::isnan(d) || std::isinf(d);
+}
+
+// double is ensured to have 15 digits precision, 17 digits is unreliable
 std::string const CompositeScalar::getDoubleAsString() const {
     if (!_isDoubleExist)
         return "impossible";
     std::stringstream ss;
-    if (_double <= static_cast<double>(INT_MAX) &&
-        _double >= static_cast<double>(INT_MIN) &&
-        _double - static_cast<int>(_double) == 0) {
-        ss << std::fixed << std::setprecision(1) << _double;
-        return ss.str();
-    }
     ss << _double;
-    if (std::abs(_double - static_cast<int>(_double)) < 0.001 &&
-        ss.str().find('e') == std::string::npos)
-        ss << ".0";
-    return ss.str();
+    if (!isScientific(ss.str())) {
+        ss.str("");
+        ss.precision(15);
+        ss << _double;
+    }
+    if (_double <= static_cast<double>(INT_MAX) &&
+        _double >= static_cast<double>(INT_MIN) && isScientific(ss.str()) &&
+        !isOnlyUnderPoint(_double)) {
+        ss.str("");
+        if (_double == static_cast<int>(_double)) {
+            ss << std::fixed << std::setprecision(5) << _double;
+        } else {
+            ss << std::fixed << _double;
+        }
+    }
+    std::string s = ss.str();
+    if (!isScientific(s) && hasPoint(s)) {
+        while (s.length() > 2 && s[s.length() - 1] == '0' &&
+               s[s.length() - 2] != '.') {
+            s = s.substr(0, s.length() - 1);
+        }
+        if (_decimalPlaces > 0) {
+            size_t pointPos = s.find('.');
+            if (pointPos != std::string::npos &&
+                s.length() > pointPos + 1 + _decimalPlaces) {
+                s = s.substr(0, pointPos + 1 + _decimalPlaces);
+            }
+        }
+        if (_decimalPlaces == 0) {
+            size_t pointPos = s.find('.');
+            if (pointPos != std::string::npos) {
+                s = s.substr(0, pointPos);
+                s += ".0";
+            }
+        }
+    }
+    if (!isScientific(s) && !hasPoint(s) && !isSpecialDouble(_double))
+        s += ".0";
+    if (isScientific(s)) {
+        size_t pointPos = s.find('.');
+        size_t ePos = s.find('e');
+        if (ePos == std::string::npos)
+            ePos = s.find('E');
+        if (pointPos != std::string::npos && ePos != std::string::npos &&
+            ePos > pointPos) {
+            if (ePos > pointPos + 1 + _decimalPlaces) {
+                s = s.substr(0, pointPos + 1 + _decimalPlaces) + s.substr(ePos);
+            }
+        }
+    }
+    return s;
 }
