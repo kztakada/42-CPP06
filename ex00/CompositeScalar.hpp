@@ -34,6 +34,8 @@ class CompositeScalar {
 
     LiteralType getType() const;
 
+    static size_t countDecimalPlaces(const std::string &s);
+
    private:
     char _char;
     int _int;

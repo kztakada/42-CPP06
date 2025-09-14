@@ -43,7 +43,7 @@ static const std::string SPECIAL_STR_FLOAT[] = {
 };
 
 bool ScalarConverter::isFloatLiteral(const std::string &literal, float *out) {
-    if (literal.empty())
+    if (literal.empty() || literal.find('f') == std::string::npos)
         return false;
 
     for (size_t i = 0;
@@ -112,26 +112,11 @@ bool ScalarConverter::isDoubleLiteral(const std::string &literal, double *out) {
     return true;
 }
 
-static size_t countDecimalPlaces(const std::string &s) {
-    size_t pointPos = s.find('.');
-    if (pointPos == std::string::npos)
-        return 0;
-    size_t ePos = s.find('e');
-    if (ePos == std::string::npos)
-        ePos = s.find('E');
-    if (ePos != std::string::npos && ePos > pointPos)
-        return ePos - pointPos - 1;
-    size_t fPos = s.find('f');
-    if (fPos == std::string::npos)
-        return s.length() - pointPos - 1;
-    return fPos - pointPos - 1;
-}
-
 CompositeScalar ScalarConverter::stringToSingleScalar(
     const std::string &literal) {
     if (literal.empty())
         return CompositeScalar();
-    size_t decimalPlaces = countDecimalPlaces(literal);
+    size_t decimalPlaces = CompositeScalar::countDecimalPlaces(literal);
     if (isCharLiteral(literal))
         return CompositeScalar(decimalPlaces, &literal[0], NULL, NULL, NULL);
     int intValue;
@@ -149,11 +134,10 @@ CompositeScalar ScalarConverter::stringToSingleScalar(
 CompositeScalar ScalarConverter::convert(const std::string &literal) {
     if (literal.empty())
         throw ConversionException("Error: empty literal");
-    size_t decimalPlaces = countDecimalPlaces(literal);
     CompositeScalar singleScalar = stringToSingleScalar(literal);
     if (singleScalar.getType() == TYPE_NULL)
         throw ConversionException("Error: invalid literal");
-
+    size_t decimalPlaces = singleScalar.getDecimalPlaces();
     switch (singleScalar.getType()) {
         case TYPE_CHAR: {
             char c = *(singleScalar.getChar());
