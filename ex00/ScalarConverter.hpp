@@ -20,8 +20,8 @@ class ScalarConverter {
     };
 
    private:
-    ScalarConverter();
-    ~ScalarConverter();
+    ScalarConverter();                                         // = delete;
+    ~ScalarConverter();                                        // = delete;
     ScalarConverter(ScalarConverter const &other);             // = delete;
     ScalarConverter &operator=(ScalarConverter const &other);  // = delete;
 
