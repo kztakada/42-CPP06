@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 
 CompositeScalar::CompositeScalar()
@@ -156,7 +157,8 @@ static bool isOnlyUnderPoint(const float f) {
 }
 
 static bool isSpecialFloat(const float f) {
-    return std::isnan(f) || std::isinf(f);
+    return (f != f) || (f == std::numeric_limits<float>::infinity()) ||
+           (f == -std::numeric_limits<float>::infinity());
 }
 
 // float is ensured to have 6 digits precision, 9 digits is unreliable
@@ -189,9 +191,9 @@ static bool isOnlyUnderPoint(const double d) {
 }
 
 static bool isSpecialDouble(const double d) {
-    return std::isnan(d) || std::isinf(d);
+    return (d != d) || (d == std::numeric_limits<double>::infinity()) ||
+           (d == -std::numeric_limits<double>::infinity());
 }
-
 // double is ensured to have 15 digits precision, 17 digits is unreliable
 std::string const CompositeScalar::getDoubleAsString() const {
     if (!_isDoubleExist)
