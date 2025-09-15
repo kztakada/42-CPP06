@@ -1,10 +1,10 @@
 #include "ScalarConverter.hpp"
 
 #include <cerrno>
+#include <cfloat>
 #include <climits>
 #include <cmath>
 #include <cstdlib>
-#include <limits>
 
 // public
 // ------------------------------------------------------------------------------
@@ -74,14 +74,14 @@ CompositeScalar ScalarConverter::convert(const std::string &literal) {
             int i = 0;
             char c = 0;
             double d = *(singleScalar.getDouble());
-            if (std::abs(d) < std::numeric_limits<float>::min()) {
+            if (std::abs(d) < FLT_MIN) {
                 i = static_cast<int>(d);
                 if (d < CHAR_MIN || d > CHAR_MAX)
                     return CompositeScalar(decimalPlaces, NULL, &i, &f, &d);
                 c = static_cast<char>(d);
                 return CompositeScalar(decimalPlaces, &c, &i, &f, &d);
             }
-            if (std::abs(d) > std::numeric_limits<float>::max())
+            if (std::abs(d) > FLT_MAX)
                 return CompositeScalar(decimalPlaces, NULL, NULL, NULL, &d);
             f = static_cast<float>(d);
             if (d < INT_MIN || d > INT_MAX)
