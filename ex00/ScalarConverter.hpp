@@ -5,6 +5,7 @@
 
 #include "CompositeScalar.hpp"
 
+// static class
 class ScalarConverter {
    public:
     static CompositeScalar convert(const std::string &literal);
