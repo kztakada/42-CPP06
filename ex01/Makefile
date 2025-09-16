@@ -3,8 +3,7 @@ NAME			=	ex01.out
 CXX				=	c++
 CXXFLAGS		=	-Wall -Wextra -Werror -std=c++98
 
-# SRCS			=	$(wildcard *.cpp)
-SRCS			=	main.cpp Serializer.cpp CompositeScalar.cpp
+SRCS			=	main.cpp CompositeScalar.cpp
 
 OBJS_PATH		=	objs/
 OBJS			=	$(SRCS:%.cpp=objs/%.o)

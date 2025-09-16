@@ -5,9 +5,11 @@
 #include "Data.hpp"
 #include "Serializer.hpp"
 
-int main() {
+int main()
+{
+    std::cout << "------------------------------------" << std::endl;
     {
-        Data* data = new Data();
+        Data *data = new Data();
         data->name = "John Doe";
         data->age = 30;
 
@@ -16,28 +18,32 @@ int main() {
 
         uintptr_t raw = Serializer<Data>::serialize(data);
         assert(raw != 0);
-        assert(reinterpret_cast<Data*>(raw) == data);
+        assert(reinterpret_cast<Data *>(raw) == data);
         std::cout << "Serialized: " << raw << std::endl;
 
-        Data* deserializedData = Serializer<Data>::deserialize(raw);
+        Data *deserializedData = Serializer<Data>::deserialize(raw);
         assert(deserializedData == data);
         assert(deserializedData->name == data->name);
         assert(deserializedData->age == data->age);
-        if (deserializedData) {
+        if (deserializedData)
+        {
             std::cout << "Deserialized Data - Name: " << deserializedData->name
                       << ", Age: " << deserializedData->age << std::endl;
-        } else {
+        }
+        else
+        {
             std::cout << "Deserialization failed!" << std::endl;
         }
 
         delete data;
     }
+    std::cout << "------------------------------------" << std::endl;
     {
         char charPtr = 'a';
         int intPtr = 97;
         float floatPtr = 97.0f;
         double doublePtr = 97.0;
-        CompositeScalar* scalar =
+        CompositeScalar *scalar =
             new CompositeScalar(0, &charPtr, &intPtr, &floatPtr, &doublePtr);
         std::cout << "char: " << scalar->getCharAsString() << std::endl;
         std::cout << "int: " << scalar->getIntAsString() << std::endl;
@@ -46,10 +52,10 @@ int main() {
 
         uintptr_t raw = Serializer<CompositeScalar>::serialize(scalar);
         assert(raw != 0);
-        assert(reinterpret_cast<CompositeScalar*>(raw) == scalar);
+        assert(reinterpret_cast<CompositeScalar *>(raw) == scalar);
         std::cout << "Serialized: " << raw << std::endl;
 
-        CompositeScalar* deserializedScalar =
+        CompositeScalar *deserializedScalar =
             Serializer<CompositeScalar>::deserialize(raw);
         assert(deserializedScalar == scalar);
         assert(
@@ -60,7 +66,8 @@ int main() {
                scalar->getFloatAsString());
         assert(deserializedScalar->getDoubleAsString() ==
                scalar->getDoubleAsString());
-        if (deserializedScalar) {
+        if (deserializedScalar)
+        {
             std::cout << "Deserialized char: "
                       << deserializedScalar->getCharAsString() << std::endl;
             std::cout << "Deserialized int: "
@@ -69,7 +76,9 @@ int main() {
                       << deserializedScalar->getFloatAsString() << std::endl;
             std::cout << "Deserialized double: "
                       << deserializedScalar->getDoubleAsString() << std::endl;
-        } else {
+        }
+        else
+        {
             std::cout << "Deserialization failed!" << std::endl;
         }
 
