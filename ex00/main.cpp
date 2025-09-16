@@ -16,7 +16,8 @@ const char *INT_OVERFLOW = "int: impossible";
 const char *FLOAT_OVERFLOW = "float: impossible";
 const char *DOUBLE_OVERFLOW = "double: impossible";
 
-void testConvert() {
+void testConvert()
+{
     {
         CompositeScalar scalar = ScalarConverter::convert("a");
         assert(scalar.getType() == TYPE_MULTIPLE);
@@ -332,7 +333,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << FLT_MAX << "f";  // 3.40282e+38f
+        ss << FLT_MAX << "f"; // 3.40282e+38f
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -342,12 +343,12 @@ void testConvert() {
         sf << static_cast<float>(FLT_MAX);
         assert(scalar.getFloatAsString() == sf.str() + "f");
         sf.str("");
-        sf << static_cast<double>(FLT_MAX);  // 3.40282e+38
+        sf << static_cast<double>(FLT_MAX); // 3.40282e+38
         assert(scalar.getDoubleAsString() == sf.str());
     }
     {
         std::stringstream ss;
-        ss << FLT_MIN * 10 << "f";  // -1.17549e-37f
+        ss << FLT_MIN * 10 << "f"; // -1.17549e-37f
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -362,7 +363,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << -FLT_MAX << "f";  // -3.40282e+38f
+        ss << -FLT_MAX << "f"; // -3.40282e+38f
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -377,7 +378,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << -FLT_MIN * 10 << "f";  // -1.17549e-37f
+        ss << -FLT_MIN * 10 << "f"; // -1.17549e-37f
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -473,7 +474,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << DBL_MAX;  // 1.79769e+308
+        ss << DBL_MAX; // 1.79769e+308
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_DOUBLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -484,7 +485,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << DBL_MIN * 10;  // 2.22507e-307
+        ss << DBL_MIN * 10; // 2.22507e-307
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -495,7 +496,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << -DBL_MAX;  // -1.79769e+308
+        ss << -DBL_MAX; // -1.79769e+308
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_DOUBLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -506,7 +507,7 @@ void testConvert() {
     }
     {
         std::stringstream ss;
-        ss << -DBL_MIN * 10;  // -2.22507e-307
+        ss << -DBL_MIN * 10; // -2.22507e-307
         CompositeScalar scalar = ScalarConverter::convert(ss.str());
         assert(scalar.getType() == TYPE_MULTIPLE);
         assert(scalar.getDecimalPlaces() == 5);
@@ -515,7 +516,7 @@ void testConvert() {
         else
             assert(scalar.getCharAsString() == "impossible");
         assert(scalar.getIntAsString() == "0");
-        assert(scalar.getFloatAsString() == "0.0f");
+        assert(scalar.getFloatAsString() == "-0.0f");
         assert(scalar.getDoubleAsString() == ss.str());
     }
     {
@@ -591,89 +592,116 @@ void testConvert() {
         assert(scalar.getDoubleAsString() == "-inf");
     }
     {
-        try {
+        try
+        {
             CompositeScalar scalar = ScalarConverter::convert("ab");
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == INVALID_LITERAL);
         }
     }
     {
-        try {
+        try
+        {
             CompositeScalar scalar = ScalarConverter::convert("1.2.3");
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == INVALID_LITERAL);
         }
     }
     {
-        try {
+        try
+        {
             CompositeScalar scalar = ScalarConverter::convert("");
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == EMPTY_LITERAL);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
-            ss << INT_MAX + 1ULL;  // 2147483648
+            ss << INT_MAX + 1ULL; // 2147483648
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == INT_OVERFLOW);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
-            ss << INT_MIN - 1ULL;  // 2147483649
+            ss << INT_MIN - 1ULL; // 2147483649
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == INT_OVERFLOW);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
             ss << "1.402398e+39";
             ss << "f";
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == FLOAT_OVERFLOW);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
-            ss << FLT_MIN;  // 1.17549e-38
+            ss << FLT_MIN; // 1.17549e-38
             ss << "f";
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == FLOAT_OVERFLOW);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
             ss << "1.7976931348623157e+309";
 
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == DOUBLE_OVERFLOW);
         }
     }
     {
-        try {
+        try
+        {
             std::stringstream ss;
             ss << DBL_MIN;
             CompositeScalar scalar = ScalarConverter::convert(ss.str());
-            assert(false);  // should not reach here
-        } catch (const std::exception &e) {
+            assert(false); // should not reach here
+        }
+        catch (const std::exception &e)
+        {
             assert(std::string(e.what()) == DOUBLE_OVERFLOW);
         }
     }
@@ -681,19 +709,22 @@ void testConvert() {
 
 // float is ensured to have 6 digits precision, 9 digits is unreliable
 // double is ensured to have 15 digits precision, 17 digits is unreliable
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
     testConvert();
     // float f = strtof("-1.17549e-38f", NULL);
     // std::cout << std::fixed << std::setprecision(5) << f << std::endl;
-    // float d = strtof("2.22507e-308", NULL);
-    // std::cout << std::fixed << std::setprecision(5) << d << std::endl;
+    // double d = strtod("-1.17549e-38", NULL);
+    // std::cout << d << std::endl;
 
-    if (argc != 2) {
+    if (argc != 2)
+    {
         std::cerr << "Usage: " << argv[0] << " <value>" << std::endl;
         return 1;
     }
 
-    try {
+    try
+    {
         CompositeScalar scalar = ScalarConverter::convert(argv[1]);
         if (scalar.getCharAsString().length() == 1)
             std::cout << "char: " << "'" << scalar.getCharAsString() << "'"
@@ -703,7 +734,9 @@ int main(int argc, char *argv[]) {
         std::cout << "int: " << scalar.getIntAsString() << std::endl;
         std::cout << "float: " << scalar.getFloatAsString() << std::endl;
         std::cout << "double: " << scalar.getDoubleAsString() << std::endl;
-    } catch (const std::exception &e) {
+    }
+    catch (const std::exception &e)
+    {
         std::cerr << e.what() << std::endl;
     }
     return 0;

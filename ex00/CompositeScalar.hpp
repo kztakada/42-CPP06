@@ -2,8 +2,10 @@
 #define COMPOSITESCALAR_HPP
 
 #include <string>
+#include <limits>
 
-enum LiteralType {
+enum LiteralType
+{
     TYPE_CHAR,
     TYPE_INT,
     TYPE_FLOAT,
@@ -12,11 +14,12 @@ enum LiteralType {
     TYPE_NULL
 };
 
-class CompositeScalar {
-   public:
+class CompositeScalar
+{
+public:
     CompositeScalar();
     CompositeScalar(const size_t decimalPlaces, const char *c, const int *i,
-        const float *f, const double *d);
+                    const float *f, const double *d);
     ~CompositeScalar();
     CompositeScalar(CompositeScalar const &other);
     CompositeScalar &operator=(CompositeScalar const &other);
@@ -36,12 +39,12 @@ class CompositeScalar {
 
     static size_t countDecimalPlaces(const std::string &s);
 
-   private:
+private:
     char _char;
     int _int;
     float _float;
     double _double;
-    size_t _decimalPlaces;  // 小数点以下の有効桁数
+    size_t _decimalPlaces; // max decimal places from input literals
 
     bool _isCharExist;
     bool _isIntExist;
@@ -51,5 +54,32 @@ class CompositeScalar {
     // Helper functions
     std::string formatDecimalString(const std::string &s, bool isSpecial) const;
 };
+
+template <typename T>
+bool isInf(const T value)
+{
+    return (value == std::numeric_limits<T>::infinity() ||
+            value == -std::numeric_limits<T>::infinity());
+}
+
+template <typename T>
+bool isNan(const T value)
+{
+    return value != value;
+}
+
+template <typename T>
+bool isSpecial(const T value)
+{
+    return isNan(value) || isInf(value);
+}
+
+template <typename T>
+bool isOnlyUnderPoint(const T value)
+{
+    if (value > 0)
+        return value < static_cast<T>(0.0001);
+    return value > static_cast<T>(-0.0001);
+}
 
 #endif /* COMPOSITESCALAR_HPP */
